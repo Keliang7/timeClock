@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <canvas
+      id="c"
+      width="400"
+      height="200"
+      style="background: #111"></canvas>
+    <br />
+    <button onclick="clock.play()">Play</button>
+    <button onclick="clock.pause()">Pause</button>
+    <button onclick="clock.seek(2_000_000)">Seek → 2s</button>
+    <button onclick="clock.setRate(2)">Speed x2</button>
+    <button onclick="clock.setRate(0.5)">Speed 0.5x</button>
+
+    <script>
+      class TimelineClock {
+        constructor() {
+          this.currentUs = 0;
+          this.rate = 1;
+          this.playing = false;
+          this.lastTick = 0;
+        }
+
+        play() {
+          if (this.playing) return;
+          this.playing = true;
+          this.lastTick = performance.now();
+          this._tick();
+        }
+
+        pause() {
+          this.playing = false;
+        }
+
+        seek(us) {
+          this.currentUs = us;
+        }
+
+        setRate(r) {
+          this.rate = r;
+        }
+
+        _tick = () => {
+          if (!this.playing) return;
+
+          const now = performance.now();
+          const deltaMs = now - this.lastTick;
+          this.lastTick = now;
+          console.log(now);
+
+          // 时间推进（单位：us 微秒）
+          this.currentUs += deltaMs * 1000 * this.rate;
+
+          draw();
+          requestAnimationFrame(this._tick);
+        };
+      }
+
+      // --------------------------------------------------
+      // Demo：每帧根据 timelineUs 绘制不同内容
+      // --------------------------------------------------
+
+      const clock = new TimelineClock();
+      const canvas = document.getElementById("c");
+      const ctx = canvas.getContext("2d");
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "white";
+        ctx.font = "20px sans-serif";
+
+        const sec = Math.floor(clock.currentUs / 1_000_000);
+        ctx.fillText(`Timeline: ${sec}s`, 20, 40);
+
+        // 在 0~3s 显示 A
+        if (clock.currentUs < 3_000_000) {
+          ctx.fillStyle = "red";
+          ctx.fillText("A (0~3s)", 20, 100);
+        }
+        // 在 3~5s 显示 B
+        else if (clock.currentUs < 5_000_000) {
+          ctx.fillStyle = "green";
+          ctx.fillText("B (3~5s)", 20, 100);
+        }
+        // 在 5s+ 显示 C
+        else {
+          ctx.fillStyle = "yellow";
+          ctx.fillText("C (5s+)", 20, 100);
+        }
+      }
+    </script>
+  </body>
+</html>
