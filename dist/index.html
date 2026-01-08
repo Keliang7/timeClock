@@ -6,16 +6,6 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0" />
     <title>Timeline Clock Demo</title>
-    <link
-      rel="preconnect"
-      href="https://fonts.googleapis.com" />
-    <link
-      rel="preconnect"
-      href="https://fonts.gstatic.com"
-      crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap"
-      rel="stylesheet" />
     <style>
       :root {
         color-scheme: light;
@@ -37,10 +27,15 @@
       body {
         margin: 0;
         min-height: 100vh;
-        font-family: "Space Grotesk", sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", sans-serif;
         color: var(--ink);
-        background:
-          radial-gradient(1200px 600px at 12% -10%, #ffe8cf 0%, transparent 60%),
+        background: radial-gradient(
+            1200px 600px at 12% -10%,
+            #ffe8cf 0%,
+            transparent 60%
+          ),
           radial-gradient(900px 500px at 92% -5%, #d6f4ed 0%, transparent 60%),
           var(--bg);
       }
@@ -224,7 +219,8 @@
       .code-frame pre {
         margin: 0;
         padding: 16px;
-        font-family: "JetBrains Mono", monospace;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
         font-size: 13px;
         line-height: 1.6;
         overflow: auto;
@@ -438,14 +434,10 @@
       resizeCanvas();
     </script>
 
-    <script type="module">
-      // be sure to specify the exact version
-      import { codeToHtml } from "https://esm.sh/shiki@3.0.0";
-      // or
-      // import { codeToHtml } from 'https://esm.run/shiki@3.0.0'
-
+    <script>
       const code = document.getElementById("code");
       const copyBtn = document.getElementById("copyBtn");
+
       const codeSample = `class TimelineClock {
   constructor() {
     this.currentUs = 0;
@@ -481,7 +473,6 @@
     const deltaMs = now - this.lastTick;
     this.lastTick = now;
 
-    // 时间推进（单位：us 微秒）
     this.currentUs += deltaMs * 1000 * this.rate;
 
     draw();
@@ -489,16 +480,18 @@
   };
 }`;
 
-      code.innerHTML = await codeToHtml(codeSample, {
-        lang: "js",
-        theme: "github-light",
-      });
+      code.innerHTML =
+        "<pre><code>" +
+        codeSample.replace(/</g, "&lt;").replace(/>/g, "&gt;") +
+        "</code></pre>";
 
       async function copyText(text) {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-          return;
-        }
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+          }
+        } catch (_) {}
 
         const textarea = document.createElement("textarea");
         textarea.value = text;
@@ -506,30 +499,19 @@
         textarea.style.opacity = "0";
         document.body.appendChild(textarea);
         textarea.select();
-        const ok = document.execCommand("copy");
+        document.execCommand("copy");
         document.body.removeChild(textarea);
-
-        if (!ok) {
-          throw new Error("Copy failed");
-        }
       }
 
       copyBtn.addEventListener("click", async () => {
-        const originalLabel = copyBtn.textContent;
-        try {
-          await copyText(codeSample);
-          copyBtn.textContent = "Copied";
-          copyBtn.classList.add("is-copied");
-          setTimeout(() => {
-            copyBtn.textContent = originalLabel;
-            copyBtn.classList.remove("is-copied");
-          }, 1400);
-        } catch (error) {
-          copyBtn.textContent = "Copy failed";
-          setTimeout(() => {
-            copyBtn.textContent = originalLabel;
-          }, 1600);
-        }
+        const original = copyBtn.textContent;
+        await copyText(codeSample);
+        copyBtn.textContent = "Copied";
+        copyBtn.classList.add("is-copied");
+        setTimeout(() => {
+          copyBtn.textContent = original;
+          copyBtn.classList.remove("is-copied");
+        }, 1200);
       });
     </script>
   </body>
