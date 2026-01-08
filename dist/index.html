@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0" />
+    <title>Timeline Clock Demo</title>
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com" />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap"
+      rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f1e7;
+        --bg-2: #eef4f2;
+        --ink: #1a1a1a;
+        --muted: #6b6259;
+        --card: #fffdf7;
+        --border: #e2d7c6;
+        --accent: #e76f51;
+        --accent-2: #2a9d8f;
+        --shadow: 0 16px 36px rgba(26, 26, 26, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Space Grotesk", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(1200px 600px at 12% -10%, #ffe8cf 0%, transparent 60%),
+          radial-gradient(900px 500px at 92% -5%, #d6f4ed 0%, transparent 60%),
+          var(--bg);
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 20px 56px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .hero {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: rgba(255, 253, 247, 0.8);
+        backdrop-filter: blur(6px);
+        box-shadow: var(--shadow);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 40px);
+        letter-spacing: -0.02em;
+      }
+
+      .hero p {
+        margin: 8px 0 0;
+        max-width: 520px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .pill {
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        letter-spacing: 0.02em;
+      }
+
+      .panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .controls {
+        padding: 16px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .control-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--ink);
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: transparent;
+      }
+
+      .btn.ghost {
+        background: transparent;
+        border-color: var(--border);
+      }
+
+      .btn.is-copied {
+        background: var(--accent-2);
+        color: #fff;
+        border-color: transparent;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 18px rgba(26, 26, 26, 0.14);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+        box-shadow: none;
+      }
+
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 20px;
+      }
+
+      .card {
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .card-header {
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(
+          90deg,
+          rgba(231, 111, 81, 0.08),
+          transparent
+        );
+        font-weight: 600;
+      }
+
+      .card-header .chip {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+        background: #fff;
+      }
+
+      .canvas-frame {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        background: #111;
+      }
+
+      #c {
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: #111;
+      }
+
+      .code-frame {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        margin: 16px;
+        overflow: hidden;
+      }
+
+      .code-frame pre {
+        margin: 0;
+        padding: 16px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        overflow: auto;
+      }
+
+      .code-frame code {
+        font-family: inherit;
+      }
+
+      @media (max-width: 900px) {
+        .stage {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .page {
+          padding: 24px 16px 40px;
+        }
+
+        .controls {
+          padding: 14px;
+        }
+
+        .btn {
+          width: 100%;
+          justify-content: center;
+          text-align: center;
+        }
+
+        .control-row {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div>
+          <h1>Timeline Clock</h1>
+          <p>
+            requestAnimationFrame-driven timeline demo with microsecond timebase
+            and deterministic A/B/C state rendering.
+          </p>
+        </div>
+        <div class="pill-row">
+          <span class="pill">requestAnimationFrame</span>
+          <span class="pill">timelineUs</span>
+          <span class="pill">canvas</span>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div class="controls">
+          <div class="control-row">
+            <button
+              class="btn primary"
+              onclick="clock.play()">
+              Play
+            </button>
+            <button
+              class="btn"
+              onclick="clock.pause()">
+              Pause
+            </button>
+            <button
+              class="btn"
+              onclick="clock.seek(2_000_000)">
+              Seek → 2s
+            </button>
+          </div>
+          <div class="control-row">
+            <button
+              class="btn"
+              onclick="clock.setRate(2)">
+              Speed x2
+            </button>
+            <button
+              class="btn"
+              onclick="clock.setRate(0.5)">
+              Speed 0.5x
+            </button>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="card">
+            <div class="card-header">
+              <span>Canvas Preview</span>
+              <span class="chip">A / B / C States</span>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="c"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span>TimelineClock.js</span>
+              <button
+                id="copyBtn"
+                class="btn ghost">
+                Copy
+              </button>
+            </div>
+            <div
+              id="code"
+              class="code-frame"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      class TimelineClock {
+        constructor() {
+          this.currentUs = 0;
+          this.rate = 1;
+          this.playing = false;
+          this.lastTick = 0;
+        }
+
+        play() {
+          if (this.playing) return;
+          this.playing = true;
+          this.lastTick = performance.now();
+          this._tick();
+        }
+
+        pause() {
+          this.playing = false;
+        }
+
+        seek(us) {
+          this.currentUs = us;
+          draw();
+        }
+
+        setRate(r) {
+          this.rate = r;
+        }
+
+        _tick = () => {
+          if (!this.playing) return;
+
+          const now = performance.now();
+          const deltaMs = now - this.lastTick;
+          this.lastTick = now;
+
+          // 时间推进（单位：us 微秒）
+          this.currentUs += deltaMs * 1000 * this.rate;
+
+          draw();
+          requestAnimationFrame(this._tick);
+        };
+      }
+
+      // --------------------------------------------------
+      // Demo：每帧根据 timelineUs 绘制不同内容
+      // --------------------------------------------------
+
+      const clock = new TimelineClock();
+      const canvas = document.getElementById("c");
+      const ctx = canvas.getContext("2d");
+      let dpr = window.devicePixelRatio || 1;
+
+      function resizeCanvas() {
+        dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.round(rect.width * dpr);
+        const height = Math.round(rect.height * dpr);
+
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw();
+      }
+
+      function draw() {
+        const width = canvas.width / dpr;
+        const height = canvas.height / dpr;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "white";
+        ctx.font = "20px sans-serif";
+
+        const sec = Math.floor(clock.currentUs / 1_000_000);
+        ctx.fillText(`Timeline: ${sec}s`, 20, 40);
+
+        // 在 0~3s 显示 A
+        if (clock.currentUs < 3_000_000) {
+          ctx.fillStyle = "red";
+          ctx.fillText("A (0~3s)", 20, 100);
+        }
+        // 在 3~5s 显示 B
+        else if (clock.currentUs < 5_000_000) {
+          ctx.fillStyle = "green";
+          ctx.fillText("B (3~5s)", 20, 100);
+        }
+        // 在 5s+ 显示 C
+        else {
+          ctx.fillStyle = "yellow";
+          ctx.fillText("C (5s+)", 20, 100);
+        }
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+    </script>
+
+    <script type="module">
+      // be sure to specify the exact version
+      import { codeToHtml } from "https://esm.sh/shiki@3.0.0";
+      // or
+      // import { codeToHtml } from 'https://esm.run/shiki@3.0.0'
+
+      const code = document.getElementById("code");
+      const copyBtn = document.getElementById("copyBtn");
+      const codeSample = `class TimelineClock {
+  constructor() {
+    this.currentUs = 0;
+    this.rate = 1;
+    this.playing = false;
+    this.lastTick = 0;
+  }
+
+  play() {
+    if (this.playing) return;
+    this.playing = true;
+    this.lastTick = performance.now();
+    this._tick();
+  }
+
+  pause() {
+    this.playing = false;
+  }
+
+  seek(us) {
+    this.currentUs = us;
+    draw();
+  }
+
+  setRate(r) {
+    this.rate = r;
+  }
+
+  _tick = () => {
+    if (!this.playing) return;
+
+    const now = performance.now();
+    const deltaMs = now - this.lastTick;
+    this.lastTick = now;
+
+    // 时间推进（单位：us 微秒）
+    this.currentUs += deltaMs * 1000 * this.rate;
+
+    draw();
+    requestAnimationFrame(this._tick);
+  };
+}`;
+
+      code.innerHTML = await codeToHtml(codeSample, {
+        lang: "js",
+        theme: "github-light",
+      });
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+
+        if (!ok) {
+          throw new Error("Copy failed");
+        }
+      }
+
+      copyBtn.addEventListener("click", async () => {
+        const originalLabel = copyBtn.textContent;
+        try {
+          await copyText(codeSample);
+          copyBtn.textContent = "Copied";
+          copyBtn.classList.add("is-copied");
+          setTimeout(() => {
+            copyBtn.textContent = originalLabel;
+            copyBtn.classList.remove("is-copied");
+          }, 1400);
+        } catch (error) {
+          copyBtn.textContent = "Copy failed";
+          setTimeout(() => {
+            copyBtn.textContent = originalLabel;
+          }, 1600);
+        }
+      });
+    </script>
+  </body>
+</html>
